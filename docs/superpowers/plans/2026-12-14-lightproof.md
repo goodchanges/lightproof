@@ -21,6 +21,7 @@
 - Database is reached **only from server code** (`import 'server-only'` in every `src/lib/server/*` module). Env vars: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Supabase "secret" key, or the legacy service_role key), `NEXT_PUBLIC_SITE_URL`. Read env lazily so `npm run build` succeeds without them.
 - Pages that read the database export `export const dynamic = 'force-dynamic'`.
 - Follow the installed Next.js version's conventions (in Next 15+, page `params` and `searchParams` are Promises).
+- Installed: **Next.js 16.5.1** (read `node_modules/next/dist/docs/` before using any Next API you are unsure of — see `AGENTS.md`), **zod v4**, **Vitest 4**. **Cache Components is OFF** (review 01), so route segment config like `export const dynamic = 'force-dynamic'` is valid.
 - Never store names, phone numbers, addresses, GPS or IP addresses. Evidence-pack personal fields never leave the browser.
 - No AI/LLM calls anywhere. The complaint letter cites **no order numbers, deadlines or amounts**.
 - Simulated or synthetic readings are only ever accepted for, or written to, the DEMO feeder.
