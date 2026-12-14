@@ -132,6 +132,7 @@ December 2026 · Social impact track
 ## Credits
 
 - **Application** — Next.js, React, TypeScript, Tailwind CSS, Supabase (`@supabase/supabase-js`), Zod and Geist through `next/font` and `next/og`.
+- UI effects from [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause; see THIRD_PARTY_NOTICES.md).
 - **Development and testing** — Vitest, tsx and ESLint. Playwright was used only for screenshots and quality checks.
 - **Claude (Anthropic)** developed the idea, design, implementation plan and every task prompt, and reviewed the code.
 - **Codex (OpenAI)** implemented each task.

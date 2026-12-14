@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Unmodified third-party sources, still checked by TypeScript.
+    "src/components/reactbits/**",
   ]),
 ]);
 

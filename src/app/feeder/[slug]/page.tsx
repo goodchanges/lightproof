@@ -101,7 +101,7 @@ export default async function FeederPage({ params }: PageProps<"/feeder/[slug]">
             <LiveStatus now={supply.now} />
           </div>
           <div className="grid divide-y divide-zinc-800 rounded-2xl border border-zinc-800 bg-[#111113] lg:grid-cols-[2fr_3fr] lg:divide-x lg:divide-y-0">
-            <VerdictCard verdict={supply.verdict} confidence={supply.confidence} bandMismatch={bandMismatch} />
+            <VerdictCard animate verdict={supply.verdict} confidence={supply.confidence} bandMismatch={bandMismatch} />
             <DayChart days={supply.days} bandMinimum={promise} />
           </div>
           <div className="my-4 grid gap-4 sm:my-5 sm:gap-5 lg:grid-cols-2">

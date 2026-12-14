@@ -1,14 +1,16 @@
 import { MIN_DAY_COVERAGE, MIN_SUFFICIENT_DAYS, VERDICT_DAYS } from "@/lib/constants";
 import { formatHours } from "@/lib/format";
 import type { SupplyResult, Verdict } from "@/lib/supply/types";
+import { VerdictNumber } from "./VerdictNumber";
 
 type Props = {
+  animate?: boolean;
   verdict: Verdict;
   confidence: SupplyResult["confidence"];
   bandMismatch: boolean;
 };
 
-export function VerdictCard({ verdict, confidence, bandMismatch }: Props) {
+export function VerdictCard({ verdict, confidence, bandMismatch, animate = false }: Props) {
   const { kind, averageHours, sufficientDays, bandMinimum } = verdict;
   const { sensorCount, coverage, mostlySingleSensor } = confidence;
   const broken = kind === "broken";
@@ -41,7 +43,9 @@ export function VerdictCard({ verdict, confidence, bandMismatch }: Props) {
             {broken && <span className="sr-only"> — </span>}
             <span className="block text-xl font-medium text-zinc-300">
               <strong className="text-6xl font-semibold tracking-tighter text-zinc-50 tabular-nums sm:text-7xl">
-                {formatHours(averageHours)}
+                {animate && kind !== "insufficient"
+                  ? <VerdictNumber averageHours={averageHours} />
+                  : formatHours(averageHours)}
               </strong>{" "}h/day
             </span>
             <span className="mt-2 block">measured over {sufficientDays} days (promise: {bandMinimum})</span>

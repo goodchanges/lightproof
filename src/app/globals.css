@@ -25,3 +25,49 @@ body {
     outline-color: Highlight;
   }
 }
+
+/* Reserve the final numeral width, including the decimal point. */
+.count-value {
+  display: inline-grid;
+}
+
+.count-value::before {
+  content: attr(data-size);
+  visibility: hidden;
+}
+
+.count-value::before,
+.count-value > span {
+  grid-area: 1 / 1;
+}
+
+/* Override the vendor card's built-in padding without modifying its source. */
+[data-spotlight] {
+  border-radius: 1rem;
+  background-color: #111113;
+}
+
+[data-spotlight="preview"] {
+  padding: 0;
+}
+
+[data-spotlight="step"] {
+  padding: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  [data-spotlight="step"] {
+    padding: 1.5rem;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce), (scripting: none) {
+  .section-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-spotlight] > span[aria-hidden] {
+    display: none;
+  }
+}

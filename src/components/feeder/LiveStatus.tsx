@@ -1,20 +1,19 @@
 import type { SupplyResult } from "@/lib/supply/types";
 import { lagosClock } from "@/lib/time";
+import { StatusBoard } from "./StatusBoard";
 
-const statuses = {
-  on: { label: "Light on", color: "text-[#87c7a5]" },
-  off: { label: "Light gone", color: "text-[#cb8a7c]" },
-  unknown: { label: "Unknown", color: "text-zinc-300" },
+const labels = {
+  on: "Light on",
+  off: "Light gone",
+  unknown: "Unknown",
 };
 
 export function LiveStatus({ now }: { now: SupplyResult["now"] }) {
-  const { label, color } = statuses[now.state];
+  const label = labels[now.state];
   return (
     <section aria-label="Current supply" aria-live="polite" className="flex flex-col items-start gap-1 sm:shrink-0 sm:items-end">
-      <div className={`flex items-center gap-2.5 text-xl font-semibold tracking-tight ${color}`}>
-        <span aria-hidden="true" className="mx-1 size-2.5 rounded-full bg-current ring-4 ring-current/10" />
-        {label}
-      </div>
+      <StatusBoard state={now.state} />
+      <span className="sr-only print:not-sr-only">{label}</span>
       <p className="text-sm text-zinc-400 tabular-nums">
         {now.sinceMs !== null && <>since {lagosClock(now.sinceMs)} WAT · </>}
         {now.sensorsOnline} {now.sensorsOnline === 1 ? "sensor" : "sensors"} online
