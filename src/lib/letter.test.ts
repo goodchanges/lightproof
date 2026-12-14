@@ -45,12 +45,29 @@ test("the letter cites no order numbers, amounts or deadlines", () => {
   expect(text).not.toMatch(/within \d+ (days|hours)/);
 });
 
-test("missing and whitespace-only customer fields leave five visible blanks", () => {
+test("missing and whitespace-only customer fields leave blanks for five fields and the signature", () => {
   for (const customer of [{}, { name: "   ", account: "", address: "\t", phone: " ", date: "  " }]) {
     const text = buildComplaintLetter({ ...input, customer }).paragraphs.join("\n");
-    expect(text.match(/________/g)).toHaveLength(5);
+    expect(text.match(/________/g)).toHaveLength(6);
+    expect(text).toContain("Yours faithfully,\n________");
     expect(text).not.toMatch(/undefined|null/);
   }
+});
+
+test("the customer signs immediately before the final disclaimer", () => {
+  const { paragraphs } = buildComplaintLetter({ ...input, customer: { name: "  Ada Okafor  " } });
+  expect(paragraphs.slice(-2)).toEqual([
+    "Yours faithfully,\nAda Okafor",
+    "These measurements are independent evidence, not an official meter record.",
+  ]);
+});
+
+test("OTHER uses a plain recipient even if the display name changes", () => {
+  const { paragraphs } = buildComplaintLetter({ ...input, discoCode: "OTHER", discoName: "Other" });
+  expect(paragraphs[0]).toBe("To: Customer Care, your electricity distribution company");
+  expect(buildComplaintLetter({ ...input, discoCode: "IE" }).paragraphs[0]).toBe(
+    "To: Customer Care, Ikeja Electric",
+  );
 });
 
 test("Band C uses its 12-hour minimum", () => {

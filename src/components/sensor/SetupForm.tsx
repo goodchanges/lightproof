@@ -12,7 +12,7 @@ const checklist = [
   "I understand my readings are shown publicly for this feeder (no names or location)",
 ];
 
-export const startButton = "flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#9ce7bd] px-6 py-4 text-base font-semibold text-[#0c2719] transition-colors enabled:cursor-pointer enabled:hover:bg-[#b9f8d4] disabled:opacity-40";
+export const startButton = "flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#87c7a5] px-6 py-4 text-base font-semibold text-zinc-950 motion-safe:transition-[background-color] enabled:cursor-pointer enabled:hover:bg-[#a1d5ba] disabled:bg-zinc-800 disabled:text-zinc-300";
 
 type Props = {
   charging: boolean;
@@ -51,13 +51,13 @@ export function SetupForm({ charging, busy, start }: Props) {
           ))}
         </select>
       </label>
-      <fieldset className="space-y-4 border-t border-zinc-800 pt-5">
+      <fieldset className="space-y-2 border-t border-zinc-800 pt-5">
         <legend className="pr-4 font-semibold">Before you start</legend>
         {checklist.map((text, i) => (
-          <label key={text} className="flex cursor-pointer items-start gap-3 leading-relaxed">
+          <label key={text} className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5 leading-relaxed">
             <input
               type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-emerald-300"
+              className="mt-0.5 size-5 shrink-0 accent-[#87c7a5]"
               checked={checked[i]}
               onChange={(event) => {
                 const value = event.target.checked;

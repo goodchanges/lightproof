@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
 import { AutoRefresh } from "@/components/feeder/AutoRefresh";
 import { DayChart } from "@/components/feeder/DayChart";
 import { DemoBanner } from "@/components/feeder/DemoBanner";
@@ -12,6 +13,8 @@ import { VerdictCard } from "@/components/feeder/VerdictCard";
 import { BAND_MINIMUM_HOURS } from "@/lib/constants";
 import { discoName } from "@/lib/discos";
 import { loadFeederView } from "@/lib/server/feeders";
+import { siteUrl } from "@/lib/server/siteUrl";
+import { shareText, shareUrl } from "@/lib/share";
 import { lagosClock } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -32,12 +35,11 @@ export async function generateMetadata({ params }: PageProps<"/feeder/[slug]">):
   };
 }
 
-function Actions({ slug }: { slug: string }) {
+function Actions({ slug, intent }: { slug: string; intent: string }) {
   const secondary = "flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-zinc-700 px-2 text-center text-[13px] text-zinc-200 hover:bg-zinc-800 sm:gap-2 sm:px-5 sm:text-sm";
   return (
     <nav aria-label="Feeder actions" className="grid grid-cols-2 gap-3 text-sm font-medium sm:flex">
-      {/* TODO(Task 9) Replace the placeholder with the prefilled share link. */}
-      <a className={secondary} href="#">
+      <a className={secondary} href={intent} target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="currentColor">
           <path d="M1 1h5.6l4.6 6.2L16.7 1H19l-6.7 7.5L19.8 19h-5.6l-5-6.9L3 19H.7L8 10.8 1 1zm3.1 1.6 11 14.8h1.7L5.9 2.6z" />
         </svg>
@@ -65,26 +67,28 @@ function Actions({ slug }: { slug: string }) {
 export default async function FeederPage({ params }: PageProps<"/feeder/[slug]">) {
   const { feeder, supply, bandMismatch, nowMs, reports, outages } = await loadPage((await params).slug);
   const promise = BAND_MINIMUM_HOURS[feeder.band];
+  const text = shareText({
+    feederName: feeder.name,
+    discoName: discoName(feeder.disco),
+    band: feeder.band,
+    verdict: supply.verdict,
+    isDemo: feeder.isDemo,
+  });
+  const intent = shareUrl(text, `${await siteUrl()}/feeder/${feeder.slug}`);
 
   return (
     <div className="min-h-dvh flex-1 bg-zinc-950 px-4 pb-10 font-sans text-zinc-100 sm:px-8">
       <AutoRefresh />
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 py-4 sm:py-5">
-          <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-zinc-200">
-            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
-              <path d="M4 17a12 12 0 1 1 24 0" stroke="#87c7a5" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M3 22h7l4-11 4 16 4-10 2 5h5" stroke="#87c7a5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            LightProof
-          </div>
+        <SiteHeader />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           {feeder.isDemo && <DemoBanner />}
-          <p className="text-xs text-zinc-400 tabular-nums sm:text-sm">
+          <p className="ml-auto text-xs text-zinc-400 tabular-nums sm:text-sm">
             Updated {lagosClock(nowMs)} WAT
           </p>
-        </header>
+        </div>
         <main>
-          <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:py-8">
+          <div className="flex flex-col gap-4 pt-4 pb-6 sm:flex-row sm:items-center sm:justify-between sm:pb-8">
             <div className="min-w-0">
               <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl">
                 {feeder.name}
@@ -110,7 +114,7 @@ export default async function FeederPage({ params }: PageProps<"/feeder/[slug]">
             />
             <OutageLog outages={outages} />
           </div>
-          <Actions slug={feeder.slug} />
+          <Actions slug={feeder.slug} intent={intent} />
           <p className="mt-6 text-xs leading-relaxed text-zinc-400">
             All times in WAT. Measurements are independent evidence, not an official meter record.
           </p>

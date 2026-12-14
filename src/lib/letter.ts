@@ -1,9 +1,11 @@
+import type { DiscoCode } from "@/lib/discos";
 import { formatHours } from "@/lib/format";
 import type { Band } from "@/lib/types";
 
 export type ComplaintInput = {
   feederName: string;
   discoName: string;
+  discoCode?: DiscoCode;
   band: Band;
   bandMinimum: number;
   averageHours: number;
@@ -39,6 +41,7 @@ export function buildComplaintLetter(input: ComplaintInput): { subject: string; 
   } = input;
   const feeder = /\bfeeder$/i.test(feederName.trim()) ? feederName.trim() : `${feederName.trim()} feeder`;
   const note = roundingNote(averageHours, bandMinimum);
+  const recipient = input.discoCode === "OTHER" ? "your electricity distribution company" : discoName;
   const details = [
     `Full name: ${customerValue(customer.name)}`,
     `Account/meter number: ${customerValue(customer.account)}`,
@@ -50,7 +53,7 @@ export function buildComplaintLetter(input: ComplaintInput): { subject: string; 
   return {
     subject: `Complaint: ${feeder} below Band ${band} minimum supply`,
     paragraphs: [
-      `To: Customer Care, ${discoName}`,
+      `To: Customer Care, ${recipient}`,
       details,
       "Dear Customer Care Team,",
       `I am writing about the electricity supply on the ${feeder}. Band ${band} promises at least ${bandMinimum} hours of supply per day.`,
@@ -59,6 +62,7 @@ export function buildComplaintLetter(input: ComplaintInput): { subject: string; 
       `Please investigate the shortfall and provide supply that meets the Band ${band} minimum. If the feeder does not meet that minimum, I request its reclassification. Please also provide any compensation due under NERC rules.`,
       "If this complaint remains unresolved, I intend to escalate it to the NERC Forum Office.",
       "Thank you for your attention to this complaint.",
+      `Yours faithfully,\n${customerValue(customer.name)}`,
       "These measurements are independent evidence, not an official meter record.",
     ],
   };

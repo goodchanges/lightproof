@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
 import { VERDICT_DAYS } from "@/lib/constants";
 import { DISCOS, discoName } from "@/lib/discos";
 import type { FeederSummary } from "@/lib/feeders/summary";
@@ -35,7 +36,7 @@ function Counters({ counters }: { counters: Awaited<ReturnType<typeof loadCounte
 }
 
 function Filters({ disco, q }: { disco: string; q: string }) {
-  const field = "h-12 w-full min-w-0 rounded-xl border border-zinc-700 bg-[#111113] px-3 text-zinc-100 outline-none focus:border-[#87c7a5] focus:ring-2 focus:ring-[#87c7a5]/20";
+  const field = "h-12 w-full min-w-0 rounded-xl border border-zinc-700 bg-[#111113] px-3 text-zinc-100 focus:border-[#87c7a5] focus:ring-2 focus:ring-[#87c7a5]/20";
   return (
     <form action="/feeders" method="get" role="search" className="grid grid-cols-[1fr_auto] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,17rem)_auto]">
       <label className="relative col-span-2 min-w-0 sm:col-span-1">
@@ -67,9 +68,9 @@ function FeederRow({ feeder }: { feeder: FeederSummary }) {
   return (
     <tr className="grid grid-cols-3 gap-x-2 gap-y-2 p-5 text-sm text-zinc-300 tabular-nums hover:bg-white/[0.02] lg:table-row lg:[&>td]:px-3 lg:[&>td]:py-6">
       <th scope="row" className="col-span-3 text-left text-lg font-semibold tracking-tight wrap-anywhere lg:px-6 lg:py-6 lg:text-base">
-        <Link prefetch={false} href={`/feeder/${slug}`} className="text-zinc-100 hover:text-[#87c7a5] hover:underline">
-          {name}
-          <svg aria-hidden="true" width="15" height="15" className="ml-1.5 inline-block text-[#87c7a5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <Link prefetch={false} href={`/feeder/${slug}`} className="inline-flex min-h-11 min-w-11 items-center text-zinc-100 hover:text-[#87c7a5] hover:underline">
+          <span className="min-w-0 wrap-anywhere">{name}</span>
+          <svg aria-hidden="true" width="15" height="15" className="ml-1.5 shrink-0 text-[#87c7a5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M3 13 13 3M4 3h9v9" />
           </svg>
         </Link>
@@ -116,27 +117,21 @@ export default async function FeedersPage({ searchParams }: PageProps<"/feeders"
   return (
     <div className="min-h-dvh flex-1 bg-zinc-950 px-4 pb-12 font-sans text-zinc-100 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-zinc-800 py-4 sm:py-5">
-          <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-zinc-200">
-            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
-              <path d="M4 17a12 12 0 1 1 24 0" stroke="#87c7a5" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M3 22h7l4-11 4 16 4-10 2 5h5" stroke="#87c7a5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            LightProof
-          </div>
-          <Link href="/sensor" prefetch={false} className="flex min-h-11 items-center gap-2 rounded-xl border border-zinc-700 px-4 text-sm font-medium hover:bg-zinc-800">
-            <span aria-hidden="true" className="text-lg text-[#87c7a5]">+</span> Add a sensor
-          </Link>
-        </header>
+        <SiteHeader />
         <main>
           <div className="py-7 sm:py-10">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Feeders</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Feeders</h1>
+              <Link href="/sensor" prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-[#87c7a5] hover:underline">
+                <span aria-hidden="true" className="text-lg">+</span> Add a sensor
+              </Link>
+            </div>
             <Counters counters={counters} />
           </div>
           <Filters disco={disco} q={q} />
           <div className="mt-7 mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-zinc-400">
             <p>Last {VERDICT_DAYS} complete days · Largest shortfall first</p>
-            {(q || disco) && <Link href="/feeders" prefetch={false} className="text-[#87c7a5] hover:underline">Clear filters</Link>}
+            {(q || disco) && <Link href="/feeders" prefetch={false} className="inline-flex min-h-11 items-center text-[#87c7a5] hover:underline">Clear filters</Link>}
           </div>
           <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113]">
             {feeders.length ? (
@@ -159,8 +154,10 @@ export default async function FeedersPage({ searchParams }: PageProps<"/feeders"
               </table>
             ) : (
               <p className="px-6 py-12 text-center text-zinc-300">
-                No feeders yet.{" "}
-                <Link href="/sensor" prefetch={false} className="text-[#87c7a5] hover:underline">Be the first to add a sensor.</Link>
+                {q || disco ? "No feeders match your search." : "No feeders yet."}{" "}
+                <Link href="/sensor" prefetch={false} className="inline-flex min-h-11 items-center text-[#87c7a5] hover:underline">
+                  {q || disco ? "Add a sensor" : "Be the first to add a sensor."}
+                </Link>
               </p>
             )}
           </div>

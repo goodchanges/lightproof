@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
 import { DemoBanner } from "@/components/feeder/DemoBanner";
 import { EvidenceForm, PrintButton } from "@/components/feeder/EvidenceForm";
 import { VerdictCard } from "@/components/feeder/VerdictCard";
@@ -11,6 +11,7 @@ import { discoName } from "@/lib/discos";
 import { formatDuration, formatHours } from "@/lib/format";
 import { roundingNote } from "@/lib/letter";
 import { loadFeederView, type FeederView } from "@/lib/server/feeders";
+import { siteUrl } from "@/lib/server/siteUrl";
 import { attachNeighbourCounts } from "@/lib/supply/reports";
 import { lagosClock, lagosDateString, lagosDayStartMs, MINUTE_MS } from "@/lib/time";
 import styles from "./evidence.module.css";
@@ -28,16 +29,6 @@ const loadPack = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { view } = await loadPack((await params).slug);
   return { title: `Evidence pack — ${view.feeder.name}` };
-}
-
-async function siteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("host");
-  const proto = requestHeaders.get("x-forwarded-proto")?.split(",")[0].trim();
-  const local = host?.startsWith("localhost:") || host?.startsWith("127.0.0.1:");
-  return `${proto === "http" || (!proto && local) ? "http" : "https"}://${host}`;
 }
 
 // The engine has already converted these calendar dates to Lagos time.
@@ -93,23 +84,17 @@ export default async function EvidencePage({ params }: Props) {
       {feeder.isDemo && (
         <div className={styles.watermark} aria-hidden="true"><span>{DEMO_BANNER.toUpperCase()}</span></div>
       )}
+      <SiteHeader />
       <div className="mx-auto max-w-4xl">
-        <nav className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 py-4 sm:py-5 print:hidden">
-          <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-zinc-200">
-            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
-              <path d="M4 17a12 12 0 1 1 24 0" stroke="#87c7a5" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M3 22h7l4-11 4 16 4-10 2 5h5" stroke="#87c7a5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            LightProof
-          </div>
+        <nav aria-label="Evidence pack" className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 py-3 print:hidden">
+          <Link href={feederPath} prefetch={false} className="inline-flex min-h-11 items-center rounded-lg text-sm text-[#87c7a5] hover:underline">
+            ← Back to feeder
+          </Link>
           {feeder.isDemo && <DemoBanner />}
           <PrintButton />
         </nav>
         <main className="space-y-5 sm:space-y-6">
           <header className="pt-5 sm:pt-7">
-            <Link href={feederPath} prefetch={false} className="mb-5 inline-block text-sm text-[#87c7a5] hover:underline print:hidden">
-              ← Back to feeder
-            </Link>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Evidence pack</h1>
             <p className="mt-3 text-xl font-medium tracking-tight wrap-anywhere sm:text-2xl">{feeder.name}</p>
             <p className="mt-1 text-sm text-zinc-300 sm:text-base">
@@ -188,7 +173,7 @@ export default async function EvidencePage({ params }: Props) {
           </section>
           <EvidenceForm
             key={feeder.slug}
-            feederName={feeder.name} discoName={disco} band={feeder.band}
+            feederName={feeder.name} discoName={disco} discoCode={feeder.disco} band={feeder.band}
             verdict={verdict} sensorCount={confidence.sensorCount}
             coveragePct={Math.round(confidence.coverage * 100)}
             fromDate={dateLabel(first, true)} toDate={dateLabel(last, true)}

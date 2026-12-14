@@ -1,4 +1,5 @@
-import { DEMO_BANNER } from "@/lib/constants";
+import { LightProofMark } from "@/components/LightProofMark";
+import { DemoBanner } from "@/components/feeder/DemoBanner";
 import type { SensorCredentials } from "@/lib/sensor/credentials";
 import type { PowerSource, SimulatedPower } from "@/lib/sensor/power";
 import type { KeyValueStore } from "@/lib/sensor/storage";
@@ -11,13 +12,10 @@ export function SensorHeader({ demo, simulate, onStop }: HeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-y-4 border-b border-zinc-900 py-5 max-[380px]:py-3 sm:py-6">
       <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-zinc-200 max-[380px]:text-base">
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
-          <path d="M4 17a12 12 0 1 1 24 0" stroke="#87c7a5" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M3 22h7l4-11 4 16 4-10 2 5h5" stroke="#87c7a5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
+        <LightProofMark />
         LightProof
       </div>
-      {demo && <p className="order-last w-full text-center text-sm text-zinc-400 sm:order-none sm:w-auto">{DEMO_BANNER}</p>}
+      {demo && <DemoBanner />}
       <div className="flex items-center gap-3">
         {simulate && (
           <span className="flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-200/5 px-3 py-1.5 font-mono text-[11px] font-medium tracking-widest text-amber-200/80 max-[380px]:px-2">
@@ -26,7 +24,7 @@ export function SensorHeader({ demo, simulate, onStop }: HeaderProps) {
         )}
         {onStop && (
           <details className="relative">
-            <summary aria-label="Sensor menu" className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-zinc-800 text-zinc-400 hover:text-white">
+            <summary aria-label="Sensor menu" className="grid size-11 cursor-pointer list-none place-items-center rounded-full border border-zinc-800 text-zinc-400 hover:text-white">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" />
               </svg>
@@ -87,7 +85,7 @@ export function SensorScreen({ credentials, power, simulator, store, onStop }: S
 
   const { paused, charging, sinceMs, queued, lastUpload, battery } = view;
   const label = paused ? "PAUSED" : charging ? "LIGHT ON" : "LIGHT OFF";
-  const color = paused ? "text-[#c7ad7d]" : charging ? "text-[#86bd9e]" : "text-[#cb8a7c]";
+  const color = paused ? "text-[#c7ad7d]" : charging ? "text-[#87c7a5]" : "text-[#cb8a7c]";
   const stats = [
     ["Feeder", credentials.feederName],
     ["Queued", String(queued)],
@@ -106,7 +104,7 @@ export function SensorScreen({ credentials, power, simulator, store, onStop }: S
           </h1>
           {sinceMs !== null && (
             <p className="mt-3 font-mono text-lg text-zinc-400 tabular-nums">
-              since {lagosClock(sinceMs)} <span className="text-sm text-zinc-500">WAT</span>
+              since {lagosClock(sinceMs)} <span className="text-sm text-zinc-400">WAT</span>
             </p>
           )}
         </div>
@@ -150,7 +148,7 @@ export function SensorScreen({ credentials, power, simulator, store, onStop }: S
         <dl className="grid grid-cols-[1fr_1.3fr_1fr] gap-x-3 gap-y-4 sm:grid-cols-[2.5fr_1fr_1fr_1fr]">
           {stats.map(([name, value]) => (
             <div key={name} className="first:col-span-full sm:first:col-span-1">
-              <dt className="font-mono text-[11px] tracking-widest text-zinc-500 uppercase">{name}</dt>
+              <dt className="font-mono text-[11px] tracking-widest text-zinc-400 uppercase">{name}</dt>
               <dd className="mt-1 text-sm wrap-anywhere text-zinc-400 tabular-nums" aria-live={name === "Queued" ? "polite" : undefined}>{value}</dd>
             </div>
           ))}

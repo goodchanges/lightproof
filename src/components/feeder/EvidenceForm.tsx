@@ -6,7 +6,7 @@ import { buildComplaintLetter, customerValue, type ComplaintInput } from "@/lib/
 import type { Verdict } from "@/lib/supply/types";
 
 type Props = Pick<ComplaintInput,
-  "feederName" | "discoName" | "band" | "sensorCount" | "coveragePct" | "fromDate" | "toDate"
+  "feederName" | "discoName" | "discoCode" | "band" | "sensorCount" | "coveragePct" | "fromDate" | "toDate"
 > & { verdict: Verdict };
 
 const fields = [
@@ -73,7 +73,7 @@ export function EvidenceForm({ verdict, ...facts }: Props) {
                   setCustomer({ ...customer, [key]: event.target.value });
                   setCopyStatus("");
                 }}
-                className="mt-2 block min-h-12 w-full min-w-0 scroll-mt-36 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-base text-zinc-100 scheme-dark outline-none focus:border-[#87c7a5] print:hidden"
+                className="mt-2 block min-h-12 w-full min-w-0 scroll-mt-36 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-base text-zinc-100 scheme-dark focus:border-[#87c7a5] print:hidden"
               />
               {/* For a broken promise, the printed letter already has all five fields. */}
               {!letter && <span className="hidden wrap-anywhere print:block">{customerValue(customer[key])}</span>}

@@ -119,7 +119,7 @@ export function SensorApp({ mode, simulate }: Props) {
           {header}
           <p className="mx-auto my-auto max-w-lg text-center text-xl leading-relaxed">
             {"This device can't be a sensor. Use Chrome or Edge on an Android phone or a laptop, or "}
-            <Link className="text-emerald-300 underline" href="/report" prefetch={false}>report manually</Link>
+            <Link className="inline-flex min-h-11 items-center text-[#87c7a5] underline" href="/report" prefetch={false}>report manually</Link>
           </p>
         </>
       );
@@ -157,7 +157,7 @@ export function SensorApp({ mode, simulate }: Props) {
   }
 
   return (
-    <main className="flex min-h-dvh flex-1 flex-col bg-black px-4 font-sans text-zinc-300 sm:px-8">
+    <main className="flex min-h-dvh flex-1 flex-col bg-zinc-950 px-4 font-sans text-zinc-300 sm:px-8">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
         {content()}
         {error && <p role="alert" className="py-6 text-center text-amber-200">{error}</p>}

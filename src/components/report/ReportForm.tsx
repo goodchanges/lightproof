@@ -72,8 +72,8 @@ function reportTime(response: Response) {
 }
 
 const actions = [
-  { state: "off", label: "Light don go", color: "bg-[#cb8a7c] hover:bg-[#dfa193]" },
-  { state: "on", label: "Light don come", color: "bg-[#87c7a5] hover:bg-[#a1d5ba]" },
+  { state: "off", label: "Light don go", color: "bg-[#cb8a7c] enabled:hover:bg-[#dfa193] disabled:bg-[#cb8a7c]/15 disabled:text-[#cb8a7c]" },
+  { state: "on", label: "Light don come", color: "bg-[#87c7a5] enabled:hover:bg-[#a1d5ba] disabled:bg-[#87c7a5]/15 disabled:text-[#87c7a5]" },
 ] as const;
 
 export function ReportForm() {
@@ -152,7 +152,7 @@ export function ReportForm() {
             </div>
             <button
               type="button" disabled={!!sending} onClick={() => remember(null)}
-              className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-zinc-700 px-4 font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-zinc-700 px-4 font-medium hover:bg-zinc-800 disabled:text-zinc-400"
             >
               Change
             </button>
@@ -165,7 +165,7 @@ export function ReportForm() {
         {actions.map(({ state, label, color }) => (
           <button
             key={state} type="button" disabled={!feeder || !!sending} onClick={() => report(state)}
-            className={`flex min-h-20 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl p-4 text-xl font-semibold tracking-tight text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-28 sm:text-2xl ${color}`}
+            className={`flex min-h-20 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl p-4 text-xl font-semibold tracking-tight text-zinc-950 disabled:cursor-not-allowed sm:min-h-28 sm:text-2xl ${color}`}
           >
             <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d={state === "on" ? "M12 20V4m-7 7 7-7 7 7" : "M12 4v16m-7-7 7 7 7-7"} />
@@ -182,7 +182,7 @@ export function ReportForm() {
         {result?.kind === "sent" && (
           <p className="rounded-xl border border-[#87c7a5]/30 bg-[#87c7a5]/10 p-4 text-zinc-100">
             Thanks — reported at {result.time} WAT.{" "}
-            <Link href={`/feeder/${encodeURIComponent(result.slug)}`} prefetch={false} className="inline-block font-medium text-[#87c7a5] hover:underline">
+            <Link href={`/feeder/${encodeURIComponent(result.slug)}`} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-[#87c7a5] hover:underline">
               See your feeder →
             </Link>
           </p>

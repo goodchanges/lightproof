@@ -28,9 +28,9 @@ type MarkerProps = {
 };
 
 const markerStyles = {
-  quiet: "-top-2 text-amber-200",
-  off: "top-2 text-[#cb8a7c]",
-  on: "top-5 text-[#87c7a5]",
+  quiet: "-top-5 text-amber-200",
+  off: "-top-1 text-[#cb8a7c]",
+  on: "top-2 text-[#87c7a5]",
 };
 
 function Marker({ label, position, kind }: MarkerProps) {
@@ -38,7 +38,7 @@ function Marker({ label, position, kind }: MarkerProps) {
     <div className="group">
       <span
         role="img" tabIndex={0} aria-label={label} title={label}
-        className={`absolute grid size-5 -translate-x-1/2 cursor-help place-items-center ${markerStyles[kind]}`}
+        className={`absolute grid size-11 -translate-x-1/2 cursor-help place-items-center rounded-md focus:z-10 ${markerStyles[kind]}`}
         style={{ left: `${position * 100}%` }}
       >
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">

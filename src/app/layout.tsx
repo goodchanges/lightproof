@@ -13,6 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"),
+  twitter: { card: "summary_large_image" },
   title: { default: "LightProof", template: "%s" },
   description: "Independent proof of how many hours of electricity your Band A feeder really gets.",
 };
