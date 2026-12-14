@@ -63,7 +63,7 @@ function Actions({ slug }: { slug: string }) {
 }
 
 export default async function FeederPage({ params }: PageProps<"/feeder/[slug]">) {
-  const { feeder, supply, bandMismatch, nowMs } = await loadPage((await params).slug);
+  const { feeder, supply, bandMismatch, nowMs, reports, outages } = await loadPage((await params).slug);
   const promise = BAND_MINIMUM_HOURS[feeder.band];
 
   return (
@@ -105,9 +105,10 @@ export default async function FeederPage({ params }: PageProps<"/feeder/[slug]">
               nowMs={nowMs}
               today={supply.today}
               yesterday={supply.days[supply.days.length - 1]}
+              reports={reports}
               quietTimes={supply.quietWhileOff.map(({ atMs }) => atMs)}
             />
-            <OutageLog outages={supply.outages} />
+            <OutageLog outages={outages} />
           </div>
           <Actions slug={feeder.slug} />
           <p className="mt-6 text-xs leading-relaxed text-zinc-400">

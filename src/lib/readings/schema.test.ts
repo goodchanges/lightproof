@@ -4,6 +4,7 @@ import {
   ReadingInputSchema,
   ReadingsEnvelopeSchema,
   RegisterSensorSchema,
+  ReportSchema,
 } from "./schema";
 
 const registration = { disco: "IE", feederName: "Ikoyi", band: "A" };
@@ -86,5 +87,27 @@ test("ReadingInputSchema rejects invalid sequences, dates, states and battery le
     { batteryLevel: -0.1 }, { batteryLevel: 1.1 },
   ]) {
     expect(ReadingInputSchema.safeParse({ ...pause, ...patch }).success).toBe(false);
+  }
+});
+
+const report = { feederSlug: "ie-ikoyi", state: "off", deviceKey: sensorId };
+
+test("ReportSchema accepts a valid report and trims the feeder slug", () => {
+  expect(ReportSchema.parse({ ...report, feederSlug: "  ie-ikoyi  " })).toEqual(report);
+  expect(ReportSchema.safeParse({ ...report, state: "on", feederSlug: "a".repeat(120) }).success)
+    .toBe(true);
+});
+
+test("ReportSchema rejects a bad state", () => {
+  expect(ReportSchema.safeParse({ ...report, state: "unknown" }).success).toBe(false);
+});
+
+test("ReportSchema rejects a non-UUID device key", () => {
+  expect(ReportSchema.safeParse({ ...report, deviceKey: "invalid" }).success).toBe(false);
+});
+
+test("ReportSchema rejects empty and oversized slugs after trimming", () => {
+  for (const feederSlug of ["", "   ", "a".repeat(121)]) {
+    expect(ReportSchema.safeParse({ ...report, feederSlug }).success).toBe(false);
   }
 });

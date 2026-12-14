@@ -1,6 +1,7 @@
+import { Fragment } from "react";
 import { VERDICT_DAYS } from "@/lib/constants";
 import { formatDuration } from "@/lib/format";
-import type { Outage } from "@/lib/supply/types";
+import type { ReportedOutage } from "@/lib/supply/reports";
 import { lagosClock, lagosDateString } from "@/lib/time";
 
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
@@ -15,7 +16,7 @@ function edge(ms: number, uncertain: boolean) {
   );
 }
 
-export function OutageLog({ outages }: { outages: Outage[] }) {
+export function OutageLog({ outages }: { outages: ReportedOutage[] }) {
   return (
     <section aria-labelledby="outages" className="min-w-0 rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -35,15 +36,24 @@ export function OutageLog({ outages }: { outages: Outage[] }) {
             </thead>
             <tbody>
               {outages.slice().reverse().map((outage) => (
-                <tr key={outage.startMs} className="border-t border-zinc-800">
-                  <td className="py-3 pr-2">{edge(outage.startMs, outage.startUncertain)}</td>
-                  <td className="py-3 pr-2">
-                    {outage.endMs === null
-                      ? <span className="text-[#cb8a7c]">ongoing</span>
-                      : edge(outage.endMs, outage.endUncertain)}
-                  </td>
-                  <td className="py-3 text-right">{formatDuration(outage.durationMinutes)}</td>
-                </tr>
+                <Fragment key={outage.startMs}>
+                  <tr className="border-t border-zinc-800">
+                    <td className="py-3 pr-2">{edge(outage.startMs, outage.startUncertain)}</td>
+                    <td className="py-3 pr-2">
+                      {outage.endMs === null
+                        ? <span className="text-[#cb8a7c]">ongoing</span>
+                        : edge(outage.endMs, outage.endUncertain)}
+                    </td>
+                    <td className="py-3 text-right">{formatDuration(outage.durationMinutes)}</td>
+                  </tr>
+                  {outage.neighbourReports > 0 && (
+                    <tr>
+                      <td colSpan={3} className="pb-3 text-xs text-zinc-400">
+                        {outage.neighbourReports} {outage.neighbourReports === 1 ? "neighbour" : "neighbours"} reported
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>

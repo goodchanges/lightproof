@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { FEEDER_NAME_MAX_LENGTH, FEEDER_NAME_MIN_LENGTH } from "@/lib/constants";
 import { DISCOS, type DiscoCode } from "@/lib/discos";
@@ -28,7 +29,8 @@ export function FeederPicker({ onChange, allowNew }: Props) {
     setError(false);
     if (!disco) return;
     const hit = items.find((item) => feederNameKey(item.name) === feederNameKey(name));
-    onChange({ disco, feederName: name, existingSlug: hit?.slug ?? null });
+    const feederName = !allowNew && hit ? hit.name : name;
+    onChange({ disco, feederName, existingSlug: hit?.slug ?? null });
   });
 
   useEffect(() => {
@@ -96,10 +98,14 @@ export function FeederPicker({ onChange, allowNew }: Props) {
           ))}
         </datalist>
         {error && <span role="alert" className="text-sm text-amber-300">Feeder search unavailable.</span>}
-        {!error && !allowNew && name && !matches.length && (
-          <span className="text-sm text-zinc-400">Choose a listed feeder or add a sensor first.</span>
-        )}
       </label>
+      {!error && !allowNew && name.trim() && !matches.some((item) => feederNameKey(item.name) === feederNameKey(name)) && (
+        <p className="text-sm text-zinc-400 sm:col-span-2">
+          Can&apos;t find your feeder?{" "}
+          <Link href="/sensor" prefetch={false} className="font-semibold text-[#87c7a5] hover:underline">Add a sensor</Link>{" "}
+          to start tracking it.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { NeighbourReport } from "@/lib/supply/reports";
 import type { DayStats, MinuteState } from "@/lib/supply/types";
 import { DAY_MS, lagosClock, lagosDayStartMs, MINUTE_MS } from "@/lib/time";
 
@@ -20,15 +21,50 @@ function runs(minutes: MinuteState[], elapsed: number) {
   return segments;
 }
 
+type MarkerProps = {
+  label: string;
+  position: number;
+  kind: "quiet" | "on" | "off";
+};
+
+const markerStyles = {
+  quiet: "-top-2 text-amber-200",
+  off: "top-2 text-[#cb8a7c]",
+  on: "top-5 text-[#87c7a5]",
+};
+
+function Marker({ label, position, kind }: MarkerProps) {
+  return (
+    <div className="group">
+      <span
+        role="img" tabIndex={0} aria-label={label} title={label}
+        className={`absolute grid size-5 -translate-x-1/2 cursor-help place-items-center ${markerStyles[kind]}`}
+        style={{ left: `${position * 100}%` }}
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d={kind === "on" ? "M1 12h12L7 1z" : "M1 2h12L7 13z"}
+            fill="currentColor" stroke="#18181b"
+          />
+        </svg>
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full z-10 mx-auto mb-2 hidden max-w-60 rounded-lg bg-zinc-100 p-2 text-center text-xs text-zinc-950 group-hover:block group-focus-within:block">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 type StripProps = {
   label: string;
   day: DayStats;
   startMs: number;
   elapsed: number;
   quietTimes: number[];
+  reports: NeighbourReport[];
 };
 
-function Strip({ label, day, startMs, elapsed, quietTimes }: StripProps) {
+function Strip({ label, day, startMs, elapsed, quietTimes, reports }: StripProps) {
   const segments = runs(day.minutes, elapsed);
   const markers = quietTimes.filter((ms) => ms >= startMs && ms < startMs + DAY_MS);
 
@@ -52,23 +88,17 @@ function Strip({ label, day, startMs, elapsed, quietTimes }: StripProps) {
           })}
         </div>
         {markers.map((ms) => (
-          <div key={ms} className="group">
-            <span
-              role="img" tabIndex={0} aria-label={quietMessage} title={quietMessage}
-              className="absolute -top-2 grid size-5 -translate-x-1/2 cursor-help place-items-center text-amber-200"
-              style={{ left: `${((ms - startMs) / DAY_MS) * 100}%` }}
-            >
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M1 2h12L7 13z" fill="currentColor" stroke="#18181b" />
-              </svg>
-            </span>
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full z-10 mx-auto mb-2 hidden max-w-60 rounded-lg bg-zinc-100 p-2 text-center text-xs text-zinc-950 group-hover:block group-focus-within:block">
-              {quietMessage}
-            </span>
-          </div>
+          <Marker key={ms} label={quietMessage} kind="quiet" position={(ms - startMs) / DAY_MS} />
+        ))}
+        {reports.map(({ state, atMs }, i) => (
+          <Marker
+            key={`${atMs}-${state}-${i}`}
+            label={`Neighbour reported light ${state} at ${lagosClock(atMs)} WAT`}
+            kind={state} position={(atMs - startMs) / DAY_MS}
+          />
         ))}
       </div>
-      <div aria-hidden="true" className="relative mt-1.5 h-4 font-mono text-xs text-zinc-400">
+      <div aria-hidden="true" className="relative mt-3 h-4 font-mono text-xs text-zinc-400">
         {[0, 6, 12, 18, 24].map((hour) => (
           <span
             key={hour} className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
@@ -85,12 +115,14 @@ type Props = {
   yesterday: DayStats;
   nowMs: number;
   quietTimes: number[];
+  reports: NeighbourReport[];
 };
 
-export function Timeline({ today, yesterday, nowMs, quietTimes }: Props) {
+export function Timeline({ today, yesterday, nowMs, quietTimes, reports }: Props) {
   const todayStart = lagosDayStartMs(nowMs);
   const elapsed = Math.floor((nowMs - todayStart) / MINUTE_MS);
   const markers = [...new Set(quietTimes)];
+  const recent = reports.filter(({ atMs }) => atMs >= todayStart - DAY_MS && atMs <= nowMs);
 
   return (
     <section aria-labelledby="timeline" className="min-w-0 space-y-5 rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-7">
@@ -104,8 +136,21 @@ export function Timeline({ today, yesterday, nowMs, quietTimes }: Props) {
           ))}
         </ul>
       </div>
-      <Strip label="Today" day={today} startMs={todayStart} elapsed={elapsed} quietTimes={markers} />
-      <Strip label="Yesterday" day={yesterday} startMs={todayStart - DAY_MS} elapsed={yesterday.minutes.length} quietTimes={markers} />
+      <Strip
+        label="Today" day={today} startMs={todayStart} elapsed={elapsed}
+        quietTimes={markers} reports={recent.filter(({ atMs }) => atMs >= todayStart)}
+      />
+      <Strip
+        label="Yesterday" day={yesterday} startMs={todayStart - DAY_MS} elapsed={yesterday.minutes.length}
+        quietTimes={markers} reports={recent.filter(({ atMs }) => atMs < todayStart)}
+      />
+      {recent.length > 0 && (
+        <p className="flex flex-wrap gap-x-3 text-xs text-zinc-400">
+          Neighbour reports
+          <span><span aria-hidden="true" className="text-[#cb8a7c]">▼</span> Light off</span>
+          <span><span aria-hidden="true" className="text-[#87c7a5]">▲</span> Light on</span>
+        </p>
+      )}
     </section>
   );
 }

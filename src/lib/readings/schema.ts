@@ -63,3 +63,11 @@ export const ReadingsEnvelopeSchema = z.object({
   // One invalid item must not prevent the rest of the batch from uploading.
   readings: z.array(z.unknown()).nonempty().max(BATCH_MAX),
 });
+
+export const ReportSchema = z.object({
+  feederSlug: z.string().trim().min(1).max(120),
+  state: z.enum(["on", "off"]),
+  deviceKey: z.uuid(),
+});
+
+export type ReportInput = z.infer<typeof ReportSchema>;

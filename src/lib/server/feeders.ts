@@ -3,12 +3,15 @@ import { cache } from "react";
 import { sortFeederSummaries, type FeederSummary } from "@/lib/feeders/summary";
 import { FEEDER_SEARCH_LIMIT, STALE_AFTER_MS, VERDICT_DAYS } from "@/lib/constants";
 import { computeSupply } from "@/lib/supply/engine";
+import { attachNeighbourCounts, type NeighbourReport, type ReportedOutage } from "@/lib/supply/reports";
 import type { EngineReading, SupplyResult } from "@/lib/supply/types";
 import { DAY_MS, lagosDayStartMs } from "@/lib/time";
 import type { DiscoCode } from "@/lib/discos";
 import { feederNameKey } from "@/lib/feederName";
 import type { Band } from "@/lib/types";
 import { getDb } from "./db";
+import { allPages } from "./pagination";
+import { loadReports } from "./reports";
 
 export async function searchFeeders(
   disco?: DiscoCode,
@@ -43,6 +46,8 @@ export type FeederView = {
   feeder: Feeder;
   supply: SupplyResult;
   bandMismatch: boolean;
+  reports: NeighbourReport[];
+  outages: ReportedOutage[];
 };
 
 export async function getFeederBySlug(slug: string): Promise<Feeder | null> {
@@ -57,18 +62,8 @@ export async function getFeederBySlug(slug: string): Promise<Feeder | null> {
   return { ...feeder, isDemo: is_demo };
 }
 
-const PAGE_SIZE = 1_000;
 // Keep UUID lists in the REST request URL short even on a large feeder.
 const SENSOR_BATCH_SIZE = 100;
-
-async function allPages<T>(fetchPage: (from: number, to: number) => Promise<T[]>): Promise<T[]> {
-  const results: T[] = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const page = await fetchPage(from, from + PAGE_SIZE - 1);
-    results.push(...page);
-    if (page.length < PAGE_SIZE) return results;
-  }
-}
 
 type ReadingRow = {
   id: number;
@@ -131,8 +126,10 @@ export async function loadFeederView(slug: string, nowMs: number): Promise<Feede
   if (!feeder) return null;
 
   const windowStart = lagosDayStartMs(nowMs) - VERDICT_DAYS * DAY_MS;
-  const [readings, mismatch] = await Promise.all([
-    loadFeederReadings(feeder.id, windowStart - STALE_AFTER_MS),
+  const sinceMs = windowStart - STALE_AFTER_MS;
+  const [readings, reports, mismatch] = await Promise.all([
+    loadFeederReadings(feeder.id, sinceMs),
+    loadReports(feeder.id, sinceMs),
     getDb()
       .from("sensors")
       .select("claimed_band")
@@ -142,9 +139,12 @@ export async function loadFeederView(slug: string, nowMs: number): Promise<Feede
   ]);
   if (mismatch.error) throw mismatch.error;
 
+  const supply = computeSupply({ readings, band: feeder.band, nowMs });
   return {
     feeder,
-    supply: computeSupply({ readings, band: feeder.band, nowMs }),
+    supply,
+    reports,
+    outages: attachNeighbourCounts(supply.outages, reports),
     bandMismatch: mismatch.data.length > 0,
   };
 }
