@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { sortFeederSummaries, type FeederSummary } from "@/lib/feeders/summary";
 import { FEEDER_SEARCH_LIMIT, STALE_AFTER_MS, VERDICT_DAYS } from "@/lib/constants";
 import { computeSupply } from "@/lib/supply/engine";
 import type { EngineReading, SupplyResult } from "@/lib/supply/types";
@@ -145,4 +147,81 @@ export async function loadFeederView(slug: string, nowMs: number): Promise<Feede
     supply: computeSupply({ readings, band: feeder.band, nowMs }),
     bandMismatch: mismatch.data.length > 0,
   };
+}
+
+type DirectoryFeeder = Omit<Feeder, "isDemo"> & {
+  name_key: string;
+  sensors: { count: number }[];
+};
+
+async function summarizeFeeder(feeder: DirectoryFeeder, nowMs: number): Promise<FeederSummary> {
+  const { id, slug, name, disco, band } = feeder;
+  const windowStart = lagosDayStartMs(nowMs) - VERDICT_DAYS * DAY_MS;
+  const readings = await loadFeederReadings(id, windowStart - STALE_AFTER_MS);
+  const { verdict, days, now } = computeSupply({ readings, band, nowMs });
+  const outageMinutes7d = days.reduce(
+    (sum, day) => sum + day.coveredMinutes - day.onMinutes, 0,
+  );
+  return {
+    slug, name, disco, band, verdict, outageMinutes7d,
+    sensorsOnline: now.sensorsOnline,
+    shortfall: verdict.averageHours === null ? null : verdict.bandMinimum - verdict.averageHours,
+  };
+}
+
+// Both the list and its global counters use the same request-scoped snapshot.
+// A registered but silent sensor still counts toward feedersTracked.
+const loadDirectory = cache(async (nowMs: number) => {
+  const feeders = await allPages<DirectoryFeeder>(async (from, to) => {
+    const { data, error } = await getDb()
+      .from("feeders")
+      .select("id, slug, name, name_key, disco, band, sensors(count)")
+      .eq("is_demo", false)
+      .order("id")
+      .range(from, to)
+      .returns<DirectoryFeeder[]>();
+    if (error) throw error;
+    return data;
+  });
+
+  // Bound concurrent reading downloads, retaining only the summary for each feeder.
+  const summaries: FeederSummary[] = [];
+  const concurrency = 5;
+  for (let i = 0; i < feeders.length; i += concurrency) {
+    const batch = feeders.slice(i, i + concurrency);
+    summaries.push(...await Promise.all(batch.map((feeder) => summarizeFeeder(feeder, nowMs))));
+  }
+  const outageMinutes = summaries.reduce((sum, row) => sum + row.outageMinutes7d, 0);
+  return {
+    summaries: sortFeederSummaries(summaries),
+    nameKeys: new Map(feeders.map((feeder) => [feeder.slug, feeder.name_key])),
+    counters: {
+      sensorsOnline: summaries.reduce((sum, row) => sum + row.sensorsOnline, 0),
+      feedersTracked: feeders.filter((feeder) => feeder.sensors[0]?.count > 0).length,
+      outageHours: Math.round((outageMinutes / 60) * 10) / 10,
+    },
+  };
+});
+
+export async function loadFeederSummaries(nowMs: number): Promise<FeederSummary[]> {
+  return (await loadDirectory(nowMs)).summaries;
+}
+
+export async function loadFilteredFeederSummaries(nowMs: number, disco: string, q: string) {
+  if (!disco && !q) return loadFeederSummaries(nowMs);
+
+  const key = feederNameKey(q);
+  if (q && !key) return [];
+  const { summaries, nameKeys } = await loadDirectory(nowMs);
+  return summaries.filter((row) =>
+    (!disco || row.disco === disco) && (!key || nameKeys.get(row.slug)?.includes(key)),
+  );
+}
+
+export async function loadCounters(nowMs: number): Promise<{
+  sensorsOnline: number;
+  feedersTracked: number;
+  outageHours: number;
+}> {
+  return (await loadDirectory(nowMs)).counters;
 }
