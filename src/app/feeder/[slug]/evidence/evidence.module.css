@@ -1,0 +1,202 @@
+.watermark {
+  display: none;
+}
+
+.panel {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: #111113;
+  border: 1px solid #27272a;
+  border-radius: 1rem;
+}
+
+.panel h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.panel table {
+  width: 100%;
+  margin-top: 0.75rem;
+  font-size: clamp(0.75rem, 2vw, 0.9375rem);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.panel :is(th, td) {
+  padding: 0.75rem 0 0.75rem 0.375rem;
+  font-weight: 400;
+}
+
+.panel thead {
+  color: #a1a1aa;
+}
+
+.panel tbody tr {
+  border-top: 1px solid #27272a;
+  color: #e4e4e7;
+}
+
+.panel tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.outages tr > :nth-child(2) {
+  text-align: left;
+}
+
+@media screen and (min-width: 48rem) {
+  .summary section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0.75rem 2rem;
+  }
+
+  .summary section > p {
+    grid-column: 1 / -1;
+  }
+
+  .summary section > div:last-child {
+    border-top: 0;
+    border-left: 1px solid #3f3f46;
+    padding: 1rem 0 1rem 2rem;
+    font-size: 1rem;
+  }
+}
+
+@page evidence {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  :global(html):has(.pack),
+  :global(body):has(.pack) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    background: white;
+    color-scheme: light;
+  }
+
+  .pack {
+    page: evidence;
+    min-height: 0;
+    padding: 0;
+    font: 10pt/1.35 Arial, sans-serif;
+    color: black;
+    print-color-adjust: exact;
+  }
+
+  .pack, .pack * {
+    background: transparent !important;
+    color: black !important;
+    border-color: #bbb !important;
+    box-shadow: none !important;
+  }
+
+  .pack .watermark {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    place-content: center;
+    pointer-events: none;
+  }
+
+  .pack .watermark span {
+    transform: rotate(-40deg);
+    white-space: nowrap;
+    font: bold 32pt Arial, sans-serif;
+    color: #d9d9d9 !important;
+  }
+
+  .pack main {
+    position: relative;
+  }
+
+  .pack main > * {
+    margin: 0 0 4mm;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pack :is(h1, h2, h3) {
+    break-after: avoid;
+    letter-spacing: normal;
+    line-height: 1.2;
+  }
+
+  .pack h1 { font-size: 19pt; }
+  .pack h2 { font-size: 13pt; }
+  .pack h3 { font-size: 12pt; }
+
+  .pack :is(p, ul, li, label, table, span) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .pack header > p:first-of-type {
+    font-size: 13pt;
+    font-weight: bold;
+  }
+
+  .pack header > *, .pack .panel > p, .pack ul, .pack li {
+    margin-top: 1mm;
+    margin-bottom: 0;
+  }
+
+  .pack header > div { font-size: 10pt; }
+  .pack header, .pack tr, .pack section:has(ul), .pack section:has(label), .pack section:has(article) {
+    break-inside: avoid;
+  }
+
+  .pack .summary {
+    border-block: 1px solid;
+    padding: 2mm 0;
+    break-inside: avoid;
+  }
+
+  .summary section {
+    display: block;
+    padding: 0;
+  }
+
+  .summary section > p, .summary [aria-hidden="true"] { display: none; }
+  .summary :is(h2, p, span, strong, div) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+  }
+  .summary section > div:first-of-type :is(h2, p, span, strong) {
+    display: inline;
+    font-size: 11pt;
+  }
+  .summary h2::after { content: " — "; }
+  .summary span + span::before { content: " "; }
+
+  .panel table {
+    margin-top: 1mm;
+    line-height: 1.2;
+  }
+
+  .panel :is(td, th) { padding: 1mm 0; }
+  .panel thead { display: table-header-group; }
+  .panel thead th { font-weight: bold; }
+  .panel tbody tr { border-top: 0.5pt solid; }
+  .pack section:has(label) > div { margin-top: 2mm; gap: 2mm; }
+  .pack label span { font-weight: bold; }
+
+  .pack article {
+    margin-top: 3mm;
+    padding-top: 3mm;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .pack article > * { margin: 0 0 3mm; }
+  .pack article p { break-inside: avoid; }
+}

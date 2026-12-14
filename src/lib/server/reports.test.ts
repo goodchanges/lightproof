@@ -46,14 +46,18 @@ test("a report uses server time, even if the client supplies a timestamp", async
   }]);
 });
 
-test.each([[0, "1"], [60_001, "61"]])("cooldown with %i ms left is inclusive and rounds up", async (remaining, seconds) => {
+test.each([
+  [0, "1"], // A report exactly ten minutes old is still in cooldown.
+  [60_001, "61"],
+  [REPORT_COOLDOWN_MS + 500, "600"], // A slightly future timestamp cannot extend the wait.
+] as const)("cooldown with %i ms left returns a bounded Retry-After", async (remaining, seconds) => {
   const cutoff = nowMs - REPORT_COOLDOWN_MS;
   const requests: URL[] = [];
   mockDatabase(async (url) => {
     const request = new URL(String(url));
     requests.push(request);
     if (request.pathname.endsWith("/feeders")) return Response.json([{ id: "feeder" }]);
-    return Response.json([{ received_at: new Date(cutoff + remaining).toISOString() }]);
+    return Response.json([{ at: new Date(cutoff + remaining).toISOString() }]);
   });
 
   const response = await submit(JSON.stringify(input));
@@ -63,10 +67,11 @@ test.each([[0, "1"], [60_001, "61"]])("cooldown with %i ms left is inclusive and
   expect(await response.json()).toEqual({ error: "cooldown" });
   expect(requests).toHaveLength(2);
   const query = requests[1].searchParams;
+  expect(query.get("select")).toBe("at");
   expect(query.get("feeder_id")).toBe("eq.feeder");
   expect(query.get("device_key")).toBe(`eq.${input.deviceKey}`);
-  expect(query.get("received_at")).toBe(`gte.${new Date(cutoff).toISOString()}`);
-  expect(query.get("order")).toBe("received_at.desc");
+  expect(query.get("at")).toBe(`gte.${new Date(cutoff).toISOString()}`);
+  expect(query.get("order")).toBe("at.desc");
   expect(query.get("limit")).toBe("1");
 });
 

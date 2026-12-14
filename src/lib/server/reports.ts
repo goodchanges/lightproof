@@ -21,18 +21,19 @@ export async function insertReport(
 
   const { data: recent, error: checkError } = await db
     .from("reports")
-    .select("received_at")
+    .select("at")
     .eq("feeder_id", feeder.id)
     .eq("device_key", input.deviceKey)
-    .gte("received_at", new Date(nowMs - REPORT_COOLDOWN_MS).toISOString())
-    .order("received_at", { ascending: false })
+    .gte("at", new Date(nowMs - REPORT_COOLDOWN_MS).toISOString())
+    .order("at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (checkError) throw checkError;
   if (recent) {
     // The exact cutoff is still in the cooldown window.
-    const remainingMs = Date.parse(recent.received_at) + REPORT_COOLDOWN_MS - nowMs;
-    onCooldown?.(Math.max(1, Math.ceil(remainingMs / 1000)));
+    const remainingMs = Date.parse(recent.at) + REPORT_COOLDOWN_MS - nowMs;
+    const seconds = Math.ceil(remainingMs / 1000);
+    onCooldown?.(Math.min(REPORT_COOLDOWN_MS / 1000, Math.max(1, seconds)));
     return "cooldown";
   }
 
