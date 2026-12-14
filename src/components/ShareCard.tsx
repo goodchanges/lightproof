@@ -4,17 +4,11 @@ import { BAND_MINIMUM_HOURS, DEMO_BANNER } from "@/lib/constants";
 import { discoName } from "@/lib/discos";
 import { formatHours } from "@/lib/format";
 import type { FeederView } from "@/lib/server/feeders";
+import { shareCardName } from "@/lib/share";
 
 const mint = "#87c7a5";
 const muted = "#b4b4bc";
 export const cardSize = { width: 1200, height: 630 };
-
-// next/og bundles Geist. Keep Latin names and accents, replacing unavailable
-// glyphs on the PNG only so it won't request remote emoji or fallback fonts.
-function cardName(name: string) {
-  return name.normalize("NFD")
-    .replace(/[^ -~\u00a0-\u00ac\u00ae-\u00ff\u0300-\u0304\u0306-\u030c\u0323\u0327–—‘’“”…]+/gu, "…");
-}
 
 function FeederDetails({ feeder, supply }: FeederView) {
   const { verdict, confidence } = supply;
@@ -25,7 +19,7 @@ function FeederDetails({ feeder, supply }: FeederView) {
         display: "block", width: "100%", fontSize: 72, lineHeight: 1.08, letterSpacing: -3,
         wordBreak: "break-word", lineClamp: 2, overflow: "hidden",
       }}>
-        {cardName(feeder.name)}
+        {shareCardName(feeder.name, feeder.isDemo)}
       </div>
       <div style={{ fontSize: 34, color: muted, marginTop: 14 }}>
         {`${discoName(feeder.disco)} · Band ${feeder.band}`}

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { shareText, shareUrl } from "./share";
+import { shareCardName, shareText, shareUrl } from "./share";
 
 const feeder = {
   feederName: "Oak Road",
@@ -39,6 +39,35 @@ test("insufficient gives no numbers beyond the feeder name", () => {
 
 test("DEMO always leads the message", () => {
   expect(shareText({ ...feeder, isDemo: true })).toBe(`DEMO: ${shareText(feeder)}`);
+});
+
+test.each(["DEMO — ", "demo - ", "DeMo — "])("the share text labels a DEMO feeder once for %s", (label) => {
+  const text = shareText({
+    ...feeder, isDemo: true, discoName: "Other", feederName: label + "LightProof test feeder",
+  });
+  expect(text).toBe(
+    "DEMO: LightProof test feeder (Other) is Band A: promised at least 20 h of light a day, measured 11.4 h/day over 5 days. Independent proof by LightProof.",
+  );
+});
+
+test("only a leading label on a DEMO feeder is removed", () => {
+  expect(shareText({ ...feeder, feederName: "DEMO - Road" })).toMatch(/^DEMO - Road /);
+  const text = shareText({
+    ...feeder, isDemo: true, feederName: "East DEMO — Road",
+    verdict: { ...feeder.verdict, kind: "insufficient", averageHours: null, sufficientDays: 0 },
+  });
+  expect(text).toContain("DEMO: Tracking light on East DEMO — Road");
+});
+
+test("the share card collapses whitespace while keeping its DEMO label and accents", () => {
+  expect(shareCardName("  DEMO — LightProof  test\t \nfeeder  ")).toBe("DEMO — LightProof test feeder");
+  expect(shareCardName("Ọ̀ṣun\u00a0  Road").normalize("NFC")).toBe("Ọ̀ṣun Road");
+});
+
+test("the fixed DEMO title renders as a single phrase without extra inter-word spacing", () => {
+  const title = shareCardName("  DEMO — LightProof   test\tfeeder ", true);
+  expect(title).toBe("DEMO\u00a0—\u00a0LightProof\u00a0test\u00a0feeder");
+  expect(shareCardName("Victoria   Island", false)).toBe("Victoria Island");
 });
 
 test("the X intent encodes text and URL as two independent parameters", () => {
