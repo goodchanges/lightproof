@@ -27,6 +27,14 @@ export const VERDICT_DAYS = 7;
 export const REPORT_COOLDOWN_MS = 10 * MINUTE_MS;
 export const NEIGHBOUR_WINDOW_MS = 15 * MINUTE_MS;
 
+export const BATTERY_LEVEL_MIN = 0;
+export const BATTERY_LEVEL_MAX = 1;
+export const FEEDER_NAME_MIN_LENGTH = 2;
+export const FEEDER_NAME_MAX_LENGTH = 80;
+export const FEEDER_SEARCH_LIMIT = 10;
+export const FEEDER_SLUG_SUFFIX_LENGTH = 4;
+export const SENSOR_TOKEN_BYTES = 32;
+
 export const DEMO_FEEDER_SLUG = "demo";
 export const DEMO_FEEDER_NAME = "DEMO — LightProof test feeder";
 export const DEMO_FEEDER_DISCO = "OTHER" satisfies DiscoCode;

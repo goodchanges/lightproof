@@ -2,9 +2,10 @@ import type { DiscoCode } from "./discos";
 
 export function feederNameKey(name: string): string {
   return name
-    .normalize("NFC")
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
