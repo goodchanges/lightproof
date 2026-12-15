@@ -6,7 +6,7 @@ Deadline: **Sun 20 Dec 2026, 23:59 WAT**. Aim to submit by **18:00 WAT**.
 - The field-test sensor runs in its own Chrome window: lid open, charger in, LightProof in "Always keep these sites active".
 - Tap **Pause** before you unplug on purpose, **Resume** when you plug back in.
 - A day only counts with **≥ 80% coverage**: no more than about **4 h 48 min** paused, asleep or offline per day.
-- The sensor started Mon 14 Dec 18:03 WAT. If Tue 15, Wed 16 and Thu 17 each reach 80%, the field test gets a **real verdict from Fri 18 Dec 00:00 WAT**. Check it at `/feeder/other-field-test-outside-nigeria`.
+- The sensor started Mon 14 Dec 18:03 WAT but stopped reporting at 20:48 WAT that night, so Tue 15 cannot reach 80%. **Restart it on Tue 15 and keep it running.** If Wed 16, Thu 17 and Fri 18 each reach 80%, the field test gets a **real verdict from Sat 19 Dec 00:00 WAT**. Check it at `/feeder/other-field-test-outside-nigeria`.
 
 ## Optional but valuable — real hosts in Nigeria (post today)
 > Do you pay for Band A electricity in Lagos or Abuja? I'm building LightProof for #zurahack: an old phone or laptop left on charge becomes a power sensor, so your street gets independent proof of how many hours of light it really gets. Need a few hosts with a spare Android phone or laptop + Chrome. Takes 2 minutes: https://lightproof-1imi.vercel.app/sensor @zura_hack
